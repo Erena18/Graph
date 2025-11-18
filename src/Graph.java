@@ -28,7 +28,7 @@ public class Graph<V> {
     private int size;
     private int capacity;
     private boolean isDirected;
-
+    private int[] stateForCycle;
     @SuppressWarnings("unchecked")
     Graph(boolean isDirected) {
         this.size = Constants.ZERO;
@@ -56,11 +56,15 @@ public class Graph<V> {
             System.out.println(Constants.VERTEX_NOT_EXIST);
             return;
         }
-        vertices[fromIndex].firstEdge = new Edge(vertices[fromIndex].firstEdge, toIndex, weight);
-        if (!isDirected) {
-            vertices[toIndex].firstEdge = new Edge(vertices[toIndex].firstEdge, fromIndex, weight);
+        if (!edgeExists(fromIndex, toIndex)) {
+            vertices[fromIndex].firstEdge = new Edge(vertices[fromIndex].firstEdge, toIndex, weight);
+            if (!isDirected) {
+                vertices[toIndex].firstEdge = new Edge(vertices[toIndex].firstEdge, fromIndex, weight);
+            }
+            System.out.println(Constants.ADD_EDGE_FUNC);
+        } else {
+            System.out.println(Constants.EDGE_EXISTS);
         }
-        System.out.println(Constants.ADD_EDGE_FUNC);
     }
 
     public void removeVertex(V v) {
@@ -70,10 +74,19 @@ public class Graph<V> {
             return;
         }
         for (int i = 0; i < size; ++i) {
+            if (vertices[i] != null) {
                 vertices[i].firstEdge = removeEdgeUtility(vertices[i].firstEdge, indexForRemove);
+            }
         }
         for (int i = indexForRemove; i < size-1; ++i) {
-            vertices[i] = vertices[i+1];
+            vertices[i] = vertices[i + 1];
+        }
+        size--;
+        vertices[size] = null;
+        for (int i = 0; i < size; ++i) {
+            if (vertices[i] == null) {
+                continue;
+            }
             Edge current = vertices[i].firstEdge;
             while (current != null) {
                 if (current.goalIndex > indexForRemove) {
@@ -82,8 +95,6 @@ public class Graph<V> {
                 current = current.next;
             }
         }
-        size--;
-        vertices[size] = null;
         System.out.println(Constants.REMOVE_VERTEX_FUNC);
     }
 
@@ -110,7 +121,10 @@ public class Graph<V> {
         }
         Edge currentEdge = vertices[index].firstEdge;
         while (currentEdge != null) {
-            adjacentList.add(vertices[currentEdge.goalIndex].data);
+            int currentGoalIndex = currentEdge.goalIndex;
+            if (currentGoalIndex >= 0 && currentGoalIndex < size && vertices[currentGoalIndex] != null) {
+                adjacentList.add(vertices[currentGoalIndex].data);
+            }
             currentEdge = currentEdge.next;
         }
         return adjacentList;
@@ -147,6 +161,7 @@ public class Graph<V> {
         dfsUtility(index);
         System.out.println();
     }
+
     public void bfs(V start) {
         int index = findIndexOfVertex(start);
         if (index == -1) {
@@ -173,6 +188,30 @@ public class Graph<V> {
         System.out.println();
     }
 
+    public boolean CycleDirected() {
+        stateForCycle = new int[size];
+        for (int i = 0; i < size; ++i) {
+            if (stateForCycle[i] == 0) {
+                if (searchDirectedCycle(i)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean CycleUndirected() {
+        clearVisit();
+        for (int i = 0; i < size; ++i) {
+            if (vertices[i].visited == false) {
+                if (searchUndirectedCycle(i, -1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     //Утилиты
     private int findIndexOfVertex(V v) {
         for (int i = 0; i < size; ++i) {
@@ -194,8 +233,11 @@ public class Graph<V> {
         if (firstEdge == null) {
             return null;
         }
-        if (firstEdge.goalIndex == indexForRemove) {
-            return firstEdge.next;
+        while (firstEdge != null && firstEdge.goalIndex == indexForRemove) {
+            firstEdge = firstEdge.next;
+        }
+        if (firstEdge == null) {
+            return null;
         }
         Edge current =  firstEdge;
         while (current.next != null) {
@@ -225,5 +267,56 @@ public class Graph<V> {
             }
             e = e.next;
         }
+    }
+
+    private boolean searchDirectedCycle(int index) {
+        stateForCycle[index] = 1;
+        Edge e = vertices[index].firstEdge;
+        while (e != null) {
+            int nextIndex = e.goalIndex;
+            if (stateForCycle[nextIndex] == 1) {
+                return true;
+            }
+            if (stateForCycle[nextIndex] == 0 && searchDirectedCycle(nextIndex)) {
+                return true;
+            }
+            e = e.next;
+        }
+        stateForCycle[index] = 2;
+        return false;
+    }
+
+    private  boolean searchUndirectedCycle(int index, int parent) {
+        vertices[index].visited = true;
+        Edge e = vertices[index].firstEdge;
+        while (e != null) {
+            int nextIndex = e.goalIndex;
+            if (nextIndex < 0 || nextIndex >= size || vertices[nextIndex] == null) {
+                e = e.next;
+                continue;
+            }
+            if (vertices[nextIndex].visited == false) {
+                if (searchUndirectedCycle(nextIndex, index)) {
+                    return true;
+                }
+            } else if (nextIndex != parent) {
+                return true;
+            }
+            e = e.next;
+        }
+        return false;
+    }
+
+    public boolean isDirected() {
+        return isDirected;
+    }
+
+    private boolean edgeExists(int fromIndex, int toIndex) {
+        Edge e = vertices[fromIndex].firstEdge;
+        while (e != null) {
+            if (e.goalIndex == toIndex) return true;
+            e = e.next;
+        }
+        return false;
     }
 }

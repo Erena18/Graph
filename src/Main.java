@@ -22,10 +22,11 @@ public class Main {
             System.out.println(Constants.GET_WHOLE_LIST_MENU);
             System.out.println(Constants.DFS_MENU);
             System.out.println(Constants.BFS_MENU);
+            System.out.println(Constants.SEARCH_CYCLE);
             System.out.println(Constants.EXIT_MENU);
 
             System.out.print(Constants.CHOOSE);
-            int choice = getValidInt(0, 8);
+            int choice = getValidInt(0, 9);
             switch (choice) {
                 case 1: {
                     addVertexMenu();
@@ -57,6 +58,10 @@ public class Main {
                 }
                 case 8: {
                     bfsMenu();
+                    break;
+                }
+                case 9: {
+                    searchCycleMenu();
                     break;
                 }
                 case 0: {
@@ -124,6 +129,22 @@ public class Main {
         String start = getValidString();
         System.out.println(Constants.BFS);
         graph.bfs(start);
+    }
+
+    private static void searchCycleMenu() {
+        if (graph.isDirected()) {
+            if (graph.CycleDirected()) {
+                System.out.println(Constants.CYCLE_EXIST);
+            } else {
+                System.out.println(Constants.CYCLE_NOT_EXIST);
+            }
+        } else {
+            if (graph.CycleUndirected()) {
+                System.out.println(Constants.CYCLE_EXIST);
+            } else {
+                System.out.println(Constants.CYCLE_NOT_EXIST);
+            }
+        }
     }
 
     //Утилиты

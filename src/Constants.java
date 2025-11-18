@@ -14,6 +14,7 @@ public class Constants {
     public static final String GET_WHOLE_LIST_MENU = "6. Вывести полный список смежных вершин";
     public static final String DFS_MENU = "7. Обход в глубину (DFS)";
     public static final String BFS_MENU = "8. Обход в ширину (BFS)";
+    public static final String SEARCH_CYCLE = "9. Поиск цикла";
     public static final String EXIT_MENU = "0. Выход";
     public static final String CHOOSE = "Выберите действие: ";
     public static final String GOODBYE = "До встречи!";
@@ -30,9 +31,12 @@ public class Constants {
     public static final String ADJACENT = "Список смежных с заданной вершин: ";
     public static final String DFS = "Обход в глубину (DFS): ";
     public static final String BFS = "Обход в ширину (BFS): ";
+    public static final String CYCLE_EXIST = "В графе найден цикл!";
+    public static final String CYCLE_NOT_EXIST = "В графе нет циклов!";
 
     //Текстовые константы Graph
     public static final String VERTEX_EXISTS = "Вершина уже существует!";
+    public static final String EDGE_EXISTS = "Ребро уже существует!";
     public static final String ADD_VERTEX_FUNC = "Вершина добавлена.";
     public static final String ADD_EDGE_FUNC = "Ребро добавлено.";
     public static final String VERTEX_NOT_EXIST = "Вершина не существует!";
